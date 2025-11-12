@@ -36,7 +36,7 @@ class CurrentStateMessageBuilder:
 
 class DevicesListMessageBuilder:
     def build(self) -> DevicesListRequest:
-        return DevicesListRequest()
+        return None
 
 
 class LoginMessageBuilder:
