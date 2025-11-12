@@ -46,7 +46,6 @@ class LoginMessageBuilder:
 
         request = LoginRequest()
         request.login = login
-        request.password = password
         return request
 
 
