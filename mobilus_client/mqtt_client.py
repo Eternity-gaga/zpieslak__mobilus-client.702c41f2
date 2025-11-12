@@ -49,8 +49,12 @@ class MqttClient(mqtt.Client):
 
         self.publish("module", encrypted_message)
 
-    def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any], reason_code: int) -> None:  # type: ignore[override]
-        logger.info("Disconnected with result code - %s", reason_code)
+    def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any],
+        reason_code: int) ->None:
+        """TODO: Implement this function"""
+        logger.info("Client disconnected with reason code: %d", reason_code)
+        self.authenticated_event.clear()
+        self.completed_event.clear()
 
     def on_connect(self, client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override] # noqa: ANN401
         client.subscribe([
