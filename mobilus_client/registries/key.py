@@ -17,9 +17,10 @@ class KeyRegistry:
     def get_keys(self) -> dict[str, bytes]:
         return self._registry
 
-    def register_keys(self, message: LoginResponse) -> None:
-        self._registry["private_key"] = message.private_key
+    def register_keys(self, message: LoginResponse) ->None:
+        """TODO: Implement this function"""
         self._registry["public_key"] = message.public_key
+        self._registry["private_key"] = message.private_key
 
     def get_decryption_key(self, message_klass: type[MessageResponse]) -> bytes:
         if message_klass == LoginResponse:
