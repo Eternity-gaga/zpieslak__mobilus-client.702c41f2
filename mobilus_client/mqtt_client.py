@@ -38,9 +38,6 @@ class MqttClient(mqtt.Client):
             self.disconnect()
             return
 
-        if not isinstance(message, LoginRequest):
-            self._userdata["message_registry"].register_request(message)
-
         encrypted_message = MessageEncryptor.encrypt(
             cast(MessageRequest, message),
             self._userdata["config"].client_id,
