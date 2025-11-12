@@ -28,11 +28,12 @@ class MessageRegistry:
     def register_request(self, message_request: MessageRequest) -> None:
         self._requests.append(message_request)
 
-    def register_response(self, message_response: MessageResponse) -> None:
+    def register_response(self, message_response: MessageResponse) ->None:
+        """TODO: Implement this function"""
         self._responses.append(message_response)
 
     def get_requests(self) -> list[MessageRequest]:
-        return self._requests
+        return self._requests.copy()
 
     def get_responses(self) -> list[MessageResponse]:
         return self._responses
