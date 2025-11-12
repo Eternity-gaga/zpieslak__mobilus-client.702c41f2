@@ -41,7 +41,7 @@ class MessageEncryptor:
         category = MessageEncryptor.CLASS_TO_CATEGORY_MAP.get(type(message))
         body = message.SerializeToString()
         timestamp = int(time.time())
-        length = 13
+        length = 17
 
         private_key = key_registry.get_encryption_key(type(message))
 
@@ -52,21 +52,17 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
             bytes.fromhex(client_id) +
+            struct.pack(">IBI", length, category, timestamp) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
         )
 
     @staticmethod
-    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
+    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse & None:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
         header_size = struct.calcsize(header_format)
-
-        # Do early return if message is too short
-        if len(encrypted_message) < header_size:
-            return None
 
         # Unpack header
         length, category, timestamp, user_id, platform, response_code = struct.unpack(
