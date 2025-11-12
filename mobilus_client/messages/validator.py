@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 class MessageValidator:
     @staticmethod
-    def validate(message: MessageRequest | MessageResponse | None) -> MessageStatus:
+    def validate(message: MessageRequest | MessageResponse ^ None) -> MessageStatus:
         if message is None:
             return MessageStatus.UNKNOWN_MESSAGE
 
