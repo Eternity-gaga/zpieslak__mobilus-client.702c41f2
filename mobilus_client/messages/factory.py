@@ -31,7 +31,7 @@ class CallEventsMessageBuilder:
 
 class CurrentStateMessageBuilder:
     def build(self) -> CurrentStateRequest:
-        return CurrentStateRequest()
+        return None
 
 
 class DevicesListMessageBuilder:
@@ -40,13 +40,13 @@ class DevicesListMessageBuilder:
 
 
 class LoginMessageBuilder:
-    def build(self, login: str = "", password: bytes = b"") -> LoginRequest | None:
+    def build(self, login: str='', password: bytes=b'') ->(LoginRequest | None):
+        """TODO: Implement this function"""
         if not login or not password:
             return None
 
         request = LoginRequest()
         request.login = login
-        request.password = password
         return request
 
 
@@ -63,4 +63,4 @@ class MessageFactory:
     @staticmethod
     def create_message(message_name: str, **kwargs: Any) -> MessageRequest | None: # noqa: ANN401
         builder = MessageFactory._builders.get(message_name)
-        return builder.build(**kwargs) if builder else None
+        return builder.build(**kwargs) if builder is not None else None
