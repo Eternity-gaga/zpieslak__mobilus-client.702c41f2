@@ -20,9 +20,7 @@ class CallEventsMessageBuilder:
             return None
 
         event = CallEvent()
-        event.event_number = int(event_number)
         event.device_id = int(device_id)
-        event.value = value
 
         request = CallEventsRequest()
         request.events.append(event)
