@@ -30,7 +30,9 @@ class CallEventsMessageBuilder:
 
 
 class CurrentStateMessageBuilder:
-    def build(self) -> CurrentStateRequest:
+
+    def build(self) ->CurrentStateRequest:
+        """TODO: Implement this function"""
         return CurrentStateRequest()
 
 
@@ -63,4 +65,4 @@ class MessageFactory:
     @staticmethod
     def create_message(message_name: str, **kwargs: Any) -> MessageRequest | None: # noqa: ANN401
         builder = MessageFactory._builders.get(message_name)
-        return builder.build(**kwargs) if builder else None
+        return builder.build(**kwargs) if builder is not None else None
