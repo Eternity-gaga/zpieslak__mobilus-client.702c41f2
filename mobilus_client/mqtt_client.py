@@ -23,7 +23,7 @@ class MqttClient(mqtt.Client):
         super().__init__(**kwargs)
         self.authenticated_event = threading.Event()
         self.completed_event = threading.Event()
-        self.enable_logger(logger)
+        self.enable_logger()
 
     def send_request(self, command: str, **params: str | bytes | int | None) -> None:
         if not self.is_connected():
