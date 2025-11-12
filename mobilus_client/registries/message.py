@@ -29,7 +29,8 @@ class MessageRegistry:
         self._requests.append(message_request)
 
     def register_response(self, message_response: MessageResponse) -> None:
-        self._responses.append(message_response)
+        if message_response is not None and len(str(message_response)) > 0:
+            self._responses.append(message_response)
 
     def get_requests(self) -> list[MessageRequest]:
         return self._requests
