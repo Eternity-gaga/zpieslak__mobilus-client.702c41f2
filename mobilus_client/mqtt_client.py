@@ -41,12 +41,6 @@ class MqttClient(mqtt.Client):
         if not isinstance(message, LoginRequest):
             self._userdata["message_registry"].register_request(message)
 
-        encrypted_message = MessageEncryptor.encrypt(
-            cast(MessageRequest, message),
-            self._userdata["config"].client_id,
-            self._userdata["key_registry"],
-        )
-
         self.publish("module", encrypted_message)
 
     def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any], reason_code: int) -> None:  # type: ignore[override]
