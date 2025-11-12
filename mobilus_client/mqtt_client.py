@@ -31,12 +31,6 @@ class MqttClient(mqtt.Client):
             return
 
         message = MessageFactory.create_message(command, **params)
-        status = MessageValidator.validate(message)
-
-        if status != MessageStatus.SUCCESS:
-            logger.error("Command - %s returned an error - %s", command, status.name)
-            self.disconnect()
-            return
 
         if not isinstance(message, LoginRequest):
             self._userdata["message_registry"].register_request(message)
@@ -46,6 +40,13 @@ class MqttClient(mqtt.Client):
             self._userdata["config"].client_id,
             self._userdata["key_registry"],
         )
+
+        status = MessageValidator.validate(message)
+
+        if status != MessageStatus.SUCCESS:
+            logger.error("Command - %s returned an error - %s", command, status.name)
+            self.disconnect()
+            return
 
         self.publish("module", encrypted_message)
 
