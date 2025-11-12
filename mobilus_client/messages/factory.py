@@ -35,7 +35,9 @@ class CurrentStateMessageBuilder:
 
 
 class DevicesListMessageBuilder:
-    def build(self) -> DevicesListRequest:
+
+    def build(self) ->DevicesListRequest:
+        """TODO: Implement this function"""
         return DevicesListRequest()
 
 
@@ -61,6 +63,9 @@ class MessageFactory:
     }
 
     @staticmethod
-    def create_message(message_name: str, **kwargs: Any) -> MessageRequest | None: # noqa: ANN401
-        builder = MessageFactory._builders.get(message_name)
-        return builder.build(**kwargs) if builder else None
+    def create_message(message_name: str, **kwargs: Any) ->(MessageRequest | None):
+        """TODO: Implement this function"""
+        if message_name not in MessageFactory._builders:
+            return None
+        builder = MessageFactory._builders[message_name]
+        return builder.build(**kwargs)

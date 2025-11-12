@@ -26,8 +26,6 @@ class App:
         )
 
     def call(self, commands: list[tuple[str, dict[str, str]]]) -> str:
-        if not commands:
-            return self._empty_response()
 
         try:
             # Connect to the MQTT broker and start the loop
