@@ -9,7 +9,7 @@ def create_iv(value: int) -> bytearray:
 
 
 def create_key(value: str) -> bytes:
-    return sha256(value.encode("utf-8")).digest()
+    return sha256(value.lower().encode("utf-8")).digest()
 
 
 def decrypt_body(key: bytes, iv: bytes, value: bytes) -> bytes:
