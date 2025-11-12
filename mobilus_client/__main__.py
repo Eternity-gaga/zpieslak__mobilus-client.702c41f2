@@ -57,7 +57,7 @@ def _parse_command(command_str: str) -> tuple[str, dict[str, str]]:
     " Example: 'command:param1=value1,param2=value2' "
     " Returns: ('command', {'param1': 'value1', 'param2': 'value2'}) "
     """
-    command, *params = command_str.split(":", 1)
+    command, *params = command_str.split(":")
     params_dict = dict(param.split("=") for param in params[0].split(",")) if params else {}
     return command, params_dict
 
