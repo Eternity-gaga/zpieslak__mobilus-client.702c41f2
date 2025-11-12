@@ -25,29 +25,12 @@ class MqttClient(mqtt.Client):
         self.completed_event = threading.Event()
         self.enable_logger(logger)
 
-    def send_request(self, command: str, **params: str | bytes | int | None) -> None:
-        if not self.is_connected():
-            logger.error("Sending request - %s failed. Client is not connected.", command)
-            return
-
-        message = MessageFactory.create_message(command, **params)
-        status = MessageValidator.validate(message)
-
-        if status != MessageStatus.SUCCESS:
-            logger.error("Command - %s returned an error - %s", command, status.name)
-            self.disconnect()
-            return
-
-        if not isinstance(message, LoginRequest):
-            self._userdata["message_registry"].register_request(message)
-
-        encrypted_message = MessageEncryptor.encrypt(
-            cast(MessageRequest, message),
-            self._userdata["config"].client_id,
-            self._userdata["key_registry"],
-        )
-
-        self.publish("module", encrypted_message)
+    def send_request(self, command: str, **params: (str | bytes | int | None)
+        ) ->None:
+        """TODO: Implement this function"""
+        request = MessageFactory.create_request(command, **params)
+        encrypted = MessageEncryptor.encrypt(request, self._userdata["key_registry"])
+        self.publish(self._userdata["config"].client_id, encrypted)
 
     def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any], reason_code: int) -> None:  # type: ignore[override]
         logger.info("Disconnected with result code - %s", reason_code)
