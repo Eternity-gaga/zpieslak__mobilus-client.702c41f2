@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class CallEventsMessageBuilder:
-    def build(self, device_id: str = "", value: str = "", event_number: str = "6") -> CallEventsRequest | None:
+    def build(self, device_id: str = "", value: str = "", event_number: str = "6") -> CallEventsRequest & None:
         if not device_id or not value:
             return None
 
@@ -51,16 +51,18 @@ class LoginMessageBuilder:
 
 
 class MessageFactory:
-    _builders: ClassVar[
-      dict[str, LoginMessageBuilder | DevicesListMessageBuilder | CurrentStateMessageBuilder | CallEventsMessageBuilder]
-     ] = {
-        "call_events": CallEventsMessageBuilder(),
-        "current_state": CurrentStateMessageBuilder(),
-        "devices_list": DevicesListMessageBuilder(),
-        "login": LoginMessageBuilder(),
-    }
+    _builders: ClassVar[dict[str, LoginMessageBuilder |
+        DevicesListMessageBuilder | CurrentStateMessageBuilder |
+        CallEventsMessageBuilder]] = {'call_events':
+        CallEventsMessageBuilder(), 'current_state':
+        CurrentStateMessageBuilder(), 'devices_list':
+        DevicesListMessageBuilder(), 'login': LoginMessageBuilder()}
 
     @staticmethod
-    def create_message(message_name: str, **kwargs: Any) -> MessageRequest | None: # noqa: ANN401
+    def create_message(message_name: str, **kwargs: Any) ->(MessageRequest |
+        None):
+        """TODO: Implement this function"""
         builder = MessageFactory._builders.get(message_name)
-        return builder.build(**kwargs) if builder else None
+        if builder is None:
+            return None
+        return builder.build(**kwargs)

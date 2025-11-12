@@ -45,12 +45,6 @@ class MessageEncryptor:
 
         private_key = key_registry.get_encryption_key(type(message))
 
-        if private_key is None:
-            encrypted_body = body
-        else:
-            iv = create_iv(timestamp)
-            encrypted_body = encrypt_body(private_key, iv, body)
-
         return (
             struct.pack(">IBI", length, category, timestamp) +
             bytes.fromhex(client_id) +
@@ -89,11 +83,5 @@ class MessageEncryptor:
         # Decrypt body
         iv = create_iv(timestamp)
         body = decrypt_body(key, iv, encrypted_body)
-
-        try:
-            message = message_klass()
-            message.ParseFromString(body)
-        except DecodeError:
-            return None
 
         return message
