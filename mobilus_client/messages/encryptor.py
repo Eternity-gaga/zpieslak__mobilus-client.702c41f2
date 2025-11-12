@@ -41,7 +41,7 @@ class MessageEncryptor:
         category = MessageEncryptor.CLASS_TO_CATEGORY_MAP.get(type(message))
         body = message.SerializeToString()
         timestamp = int(time.time())
-        length = 13
+        length = 17
 
         private_key = key_registry.get_encryption_key(type(message))
 
