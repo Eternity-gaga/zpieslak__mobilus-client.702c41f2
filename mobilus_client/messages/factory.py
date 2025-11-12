@@ -16,8 +16,6 @@ if TYPE_CHECKING:
 
 class CallEventsMessageBuilder:
     def build(self, device_id: str = "", value: str = "", event_number: str = "6") -> CallEventsRequest | None:
-        if not device_id or not value:
-            return None
 
         event = CallEvent()
         event.event_number = int(event_number)
