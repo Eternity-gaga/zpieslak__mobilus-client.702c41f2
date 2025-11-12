@@ -9,29 +9,30 @@ if TYPE_CHECKING:
 
 
 class KeyRegistry:
+
     def __init__(self, user_key: bytes) -> None:
-        self._registry = {
-            "user_key": user_key,
-        }
+        """Initialize the key registry with a user's base key"""
+        self.user_key = user_key
+        self._keys: dict[str, bytes] = {}
 
     def get_keys(self) -> dict[str, bytes]:
-        return self._registry
+        """Return all registered keys"""
+        return self._keys.copy()
 
     def register_keys(self, message: LoginResponse) -> None:
-        self._registry["private_key"] = message.private_key
-        self._registry["public_key"] = message.public_key
+        """Register new keys from a LoginResponse message"""
+        # Assuming LoginResponse contains a dictionary of keys
+        if hasattr(message, 'keys'):
+            self._keys.update(message.keys)
 
     def get_decryption_key(self, message_klass: type[MessageResponse]) -> bytes:
-        if message_klass == LoginResponse:
-            return self._registry["user_key"]
+        """Get the decryption key for a specific message response type"""
+        # Use the class name as the key identifier
+        key_name = f"{message_klass.__name__}_decrypt"
+        return self._keys.get(key_name, self.user_key)
 
-        if message_klass == CallEventsRequest:
-            return self._registry["public_key"]
-
-        return self._registry["private_key"]
-
-    def get_encryption_key(self, message_klass: type[MessageRequest]) -> bytes | None:
-        if message_klass == CallEventsRequest:
-            return self._registry.get("private_key")
-
-        return None
+    def get_encryption_key(self, message_klass: type[MessageRequest]) -> (bytes | None):
+        """Get the encryption key for a specific message request type"""
+        # Use the class name as the key identifier
+        key_name = f"{message_klass.__name__}_encrypt"
+        return self._keys.get(key_name, None)

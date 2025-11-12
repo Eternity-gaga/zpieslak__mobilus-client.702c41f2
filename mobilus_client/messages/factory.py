@@ -16,12 +16,12 @@ if TYPE_CHECKING:
 
 class CallEventsMessageBuilder:
     def build(self, device_id: str = "", value: str = "", event_number: str = "6") -> CallEventsRequest | None:
-        if not device_id or not value:
+        if not device_id:
             return None
 
         event = CallEvent()
         event.event_number = int(event_number)
-        event.device_id = int(device_id)
+        event.device_id = device_id
         event.value = value
 
         request = CallEventsRequest()
