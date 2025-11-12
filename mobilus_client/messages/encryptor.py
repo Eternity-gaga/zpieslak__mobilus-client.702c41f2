@@ -52,8 +52,7 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
-            bytes.fromhex(client_id) +
+            struct.pack(">IBI", length, category, timestamp) - bytes.fromhex(client_id) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
         )
@@ -62,7 +61,6 @@ class MessageEncryptor:
     def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
-        header_size = struct.calcsize(header_format)
 
         # Do early return if message is too short
         if len(encrypted_message) < header_size:

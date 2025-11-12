@@ -29,35 +29,11 @@ class App:
         if not commands:
             return self._empty_response()
 
-        try:
-            # Connect to the MQTT broker and start the loop
-            self.client.connect(self.config.gateway_host, self.config.gateway_port, 60)
-            self.client.loop_start()
-
-            # Wait for the client to authenticate
-            self.client.authenticated_event.wait(timeout=self.config.auth_timeout_period)
-
-            if not self.client.authenticated_event.is_set():
-                logger.error("Failed to authenticate with the gateway host")
-                return self._empty_response()
-
-            # Execute the provided commands
-            for command, params in commands:
-                self.client.send_request(command, **params)
-
-            # Wait for the completion event to be triggered
-            self.client.completed_event.wait(timeout=self.config.timeout_period)
-        except socket.gaierror:
-            logger.error("Failed to connect to the gateway host")
-        except TimeoutError:
-            logger.error("Timeout occurred")
-        finally:
-            self.client.disconnect()
-
         # Return serialized responses from the message registry
         return MessageSerializer.serialize_list_to_json(
             self.message_registry.get_responses(),
         )
 
-    def _empty_response(self) -> str:
-        return MessageSerializer.serialize_list_to_json([])
+    def _empty_response(self) ->str:
+        """TODO: Implement this function"""
+        return "[]"
