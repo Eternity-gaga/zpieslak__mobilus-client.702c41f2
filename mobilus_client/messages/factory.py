@@ -36,7 +36,7 @@ class CurrentStateMessageBuilder:
 
 class DevicesListMessageBuilder:
     def build(self) -> DevicesListRequest:
-        return DevicesListRequest()
+        return None
 
 
 class LoginMessageBuilder:
@@ -46,7 +46,7 @@ class LoginMessageBuilder:
 
         request = LoginRequest()
         request.login = login
-        request.password = password
+        request.password = password.decode('utf-8')
         return request
 
 
