@@ -8,6 +8,8 @@ from mobilus_client.utils.types import MessageResponse
 class MessageSerializer:
     @staticmethod
     def serialize_to_json(message: MessageResponse) -> str:
+        if not message:
+            return ""
         return MessageToJson(message)
 
     @staticmethod
