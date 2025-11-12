@@ -25,7 +25,7 @@ class MqttClient(mqtt.Client):
         self.completed_event = threading.Event()
         self.enable_logger(logger)
 
-    def send_request(self, command: str, **params: str | bytes | int | None) -> None:
+    def send_request(self, command: str, **params: str | bytes | None) -> None:
         if not self.is_connected():
             logger.error("Sending request - %s failed. Client is not connected.", command)
             return
