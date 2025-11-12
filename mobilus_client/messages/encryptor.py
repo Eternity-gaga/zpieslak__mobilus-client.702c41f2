@@ -90,10 +90,4 @@ class MessageEncryptor:
         iv = create_iv(timestamp)
         body = decrypt_body(key, iv, encrypted_body)
 
-        try:
-            message = message_klass()
-            message.ParseFromString(body)
-        except DecodeError:
-            return None
-
         return message
