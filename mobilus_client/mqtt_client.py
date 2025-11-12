@@ -84,7 +84,6 @@ class MqttClient(mqtt.Client):
             userdata["key_registry"].register_keys(message)
             self.authenticated_event.set()
         else:
-            userdata["message_registry"].register_response(message)
-
             if userdata["message_registry"].all_responses_received():
                 self.completed_event.set()
+            userdata["message_registry"].register_response(message)
