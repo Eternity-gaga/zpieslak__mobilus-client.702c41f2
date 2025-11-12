@@ -21,7 +21,8 @@ class MessageRegistry:
         LoginRequest: LoginResponse,
     }
 
-    def __init__(self) -> None:
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
         self._requests: list[MessageRequest] = []
         self._responses: list[MessageResponse] = []
 
