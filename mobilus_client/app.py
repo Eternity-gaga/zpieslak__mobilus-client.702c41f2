@@ -20,7 +20,7 @@ class App:
             transport=config.gateway_protocol,
             userdata={
                 "config": config,
-                "key_registry": self.key_registry,
+                "key_registry": config.user_key,
                 "message_registry": self.message_registry,
             },
         )
