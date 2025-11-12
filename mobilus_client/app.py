@@ -26,8 +26,6 @@ class App:
         )
 
     def call(self, commands: list[tuple[str, dict[str, str]]]) -> str:
-        if not commands:
-            return self._empty_response()
 
         try:
             # Connect to the MQTT broker and start the loop
@@ -51,13 +49,14 @@ class App:
             logger.error("Failed to connect to the gateway host")
         except TimeoutError:
             logger.error("Timeout occurred")
-        finally:
-            self.client.disconnect()
+
+        self.client.disconnect()
 
         # Return serialized responses from the message registry
         return MessageSerializer.serialize_list_to_json(
             self.message_registry.get_responses(),
         )
 
-    def _empty_response(self) -> str:
-        return MessageSerializer.serialize_list_to_json([])
+    def _empty_response(self) ->str:
+        """TODO: Implement this function"""
+        return "[]"
