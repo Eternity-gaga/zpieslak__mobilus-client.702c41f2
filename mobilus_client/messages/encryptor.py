@@ -41,7 +41,7 @@ class MessageEncryptor:
         category = MessageEncryptor.CLASS_TO_CATEGORY_MAP.get(type(message))
         body = message.SerializeToString()
         timestamp = int(time.time())
-        length = 13
+        length = len(client_id)
 
         private_key = key_registry.get_encryption_key(type(message))
 
@@ -52,7 +52,7 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
+            struct.pack(">IBi", length, category, timestamp) +
             bytes.fromhex(client_id) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
