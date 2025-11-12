@@ -62,7 +62,6 @@ class MessageEncryptor:
     def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
-        header_size = struct.calcsize(header_format)
 
         # Do early return if message is too short
         if len(encrypted_message) < header_size:
