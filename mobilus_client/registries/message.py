@@ -31,11 +31,12 @@ class MessageRegistry:
     def register_response(self, message_response: MessageResponse) -> None:
         self._responses.append(message_response)
 
-    def get_requests(self) -> list[MessageRequest]:
+    def get_requests(self) ->list[MessageRequest]:
+        """TODO: Implement this function"""
         return self._requests
 
     def get_responses(self) -> list[MessageResponse]:
-        return self._responses
+        return list(reversed(self._responses))
 
     def all_responses_received(self) -> bool:
         expected_responses = Counter(self.MESSAGE_MAP[type(request)] for request in self.get_requests())

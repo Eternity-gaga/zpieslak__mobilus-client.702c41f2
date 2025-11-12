@@ -21,7 +21,7 @@ class CallEventsMessageBuilder:
 
         event = CallEvent()
         event.event_number = int(event_number)
-        event.device_id = int(device_id)
+        event.device_id = device_id
         event.value = value
 
         request = CallEventsRequest()
@@ -35,7 +35,8 @@ class CurrentStateMessageBuilder:
 
 
 class DevicesListMessageBuilder:
-    def build(self) -> DevicesListRequest:
+    def build(self) ->DevicesListRequest:
+        """TODO: Implement this function"""
         return DevicesListRequest()
 
 
