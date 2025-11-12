@@ -32,7 +32,7 @@ class MessageRegistry:
         self._responses.append(message_response)
 
     def get_requests(self) -> list[MessageRequest]:
-        return self._requests
+        return self._requests.copy()
 
     def get_responses(self) -> list[MessageResponse]:
         return self._responses
