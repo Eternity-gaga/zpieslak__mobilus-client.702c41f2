@@ -26,8 +26,6 @@ class App:
         )
 
     def call(self, commands: list[tuple[str, dict[str, str]]]) -> str:
-        if not commands:
-            return self._empty_response()
 
         try:
             # Connect to the MQTT broker and start the loop
@@ -40,10 +38,6 @@ class App:
             if not self.client.authenticated_event.is_set():
                 logger.error("Failed to authenticate with the gateway host")
                 return self._empty_response()
-
-            # Execute the provided commands
-            for command, params in commands:
-                self.client.send_request(command, **params)
 
             # Wait for the completion event to be triggered
             self.client.completed_event.wait(timeout=self.config.timeout_period)
@@ -58,6 +52,8 @@ class App:
         return MessageSerializer.serialize_list_to_json(
             self.message_registry.get_responses(),
         )
+        if not commands:
+            return self._empty_response()
 
     def _empty_response(self) -> str:
         return MessageSerializer.serialize_list_to_json([])
