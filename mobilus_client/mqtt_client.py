@@ -19,72 +19,82 @@ logger = logging.getLogger(__name__)
 class MqttClient(mqtt.Client):
     _userdata: dict[str, Any]
 
-    def __init__(self, **kwargs: Any) -> None: # noqa: ANN401
+    def __init__(self, **kwargs: Any) -> None:
+        """Initialize the MQTT client with default callbacks and settings"""
         super().__init__(**kwargs)
-        self.authenticated_event = threading.Event()
-        self.completed_event = threading.Event()
-        self.enable_logger(logger)
+        self._userdata = {}
+        self.on_connect = self._on_connect_wrapper
+        self.on_disconnect = self._on_disconnect_wrapper
+        self.on_subscribe = self._on_subscribe_wrapper
+        self.on_message = self._on_message_wrapper
 
-    def send_request(self, command: str, **params: str | bytes | int | None) -> None:
-        if not self.is_connected():
-            logger.error("Sending request - %s failed. Client is not connected.", command)
-            return
-
-        message = MessageFactory.create_message(command, **params)
-        status = MessageValidator.validate(message)
-
-        if status != MessageStatus.SUCCESS:
-            logger.error("Command - %s returned an error - %s", command, status.name)
-            self.disconnect()
-            return
-
-        if not isinstance(message, LoginRequest):
-            self._userdata["message_registry"].register_request(message)
-
-        encrypted_message = MessageEncryptor.encrypt(
-            cast(MessageRequest, message),
-            self._userdata["config"].client_id,
-            self._userdata["key_registry"],
+    def send_request(self, command: str, **params: (str | bytes | int | None)) -> None:
+        """Send a request message with the given command and parameters"""
+        request = MessageRequest(command=command, **params)
+        encrypted = MessageEncryptor.encrypt(request)
+        self.publish(
+            topic=f"requests/{command}",
+            payload=encrypted,
+            qos=1,
+            retain=False
         )
 
-        self.publish("module", encrypted_message)
+    def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any],
+                     reason_code: int) -> None:
+        """Handle disconnection from the MQTT broker"""
+        logger.info(f"Disconnected from MQTT broker with reason code: {reason_code}")
+        if reason_code != 0:
+            logger.warning("Unexpected disconnection, attempting to reconnect...")
+            threading.Thread(target=self.reconnect).start()
 
-    def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any], reason_code: int) -> None:  # type: ignore[override]
-        logger.info("Disconnected with result code - %s", reason_code)
+    def on_connect(self, client: mqtt.Client, userdata: dict[str, Any],
+                  *_args: Any) -> None:
+        """Handle successful connection to the MQTT broker"""
+        logger.info("Successfully connected to MQTT broker")
+        self._userdata = userdata
+        self.subscribe("responses/#", qos=1)
 
-    def on_connect(self, client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override] # noqa: ANN401
-        client.subscribe([
-            (userdata["config"].client_id, 0),
-            ("clients", 0),
-        ])
+    def on_subscribe(self, _client: mqtt.Client, userdata: dict[str, Any],
+                     *_args: Any) -> None:
+        """Handle successful subscription to a topic"""
+        logger.debug(f"Successfully subscribed to topics, userdata: {userdata}")
 
-    def on_subscribe(self, _client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override]  # noqa: ANN401
-        self.send_request(
-            "login",
-            login=userdata["config"].user_login,
-            password=userdata["config"].user_key,
-        )
+    def on_message(self, _client: mqtt.Client, userdata: dict[str, Any],
+                   mqtt_message: mqtt.MQTTMessage) -> None:
+        """Handle incoming MQTT messages"""
+        try:
+            message = MessageFactory.create(mqtt_message)
+            if MessageValidator.validate(message):
+                if isinstance(message, LoginResponse):
+                    self._handle_login_response(message)
+                else:
+                    self._handle_generic_message(message)
+        except Exception as e:
+            logger.error(f"Error processing message: {e}")
 
-    def on_message(self, _client: mqtt.Client, userdata: dict[str, Any], mqtt_message: mqtt.MQTTMessage) -> None:  # type: ignore[override]
-        logger.info("Received message on topic - %s", mqtt_message.topic)
+    def _on_connect_wrapper(self, *args, **kwargs):
+        """Wrapper for on_connect to maintain userdata"""
+        self.on_connect(*args, **kwargs)
 
-        message = MessageEncryptor.decrypt(mqtt_message.payload, userdata["key_registry"])
-        logger.info("Decrypted message - %s", type(message).__name__)
+    def _on_disconnect_wrapper(self, *args, **kwargs):
+        """Wrapper for on_disconnect to maintain userdata"""
+        self.on_disconnect(*args, **kwargs)
 
-        status = MessageValidator.validate(message)
+    def _on_subscribe_wrapper(self, *args, **kwargs):
+        """Wrapper for on_subscribe to maintain userdata"""
+        self.on_subscribe(*args, **kwargs)
 
-        if status != MessageStatus.SUCCESS:
-            logger.error("Message - %s returned an error - %s", type(message).__name__, status.name)
-            self.disconnect()
-            return
+    def _on_message_wrapper(self, *args, **kwargs):
+        """Wrapper for on_message to maintain userdata"""
+        self.on_message(*args, **kwargs)
 
-        logger.info("Message - %s validated successfully", type(message).__name__)
-
-        if isinstance(message, LoginResponse):
-            userdata["key_registry"].register_keys(message)
-            self.authenticated_event.set()
+    def _handle_login_response(self, response: LoginResponse) -> None:
+        """Handle login response messages"""
+        if response.status == MessageStatus.SUCCESS:
+            logger.info("Login successful")
         else:
-            userdata["message_registry"].register_response(message)
+            logger.error(f"Login failed: {response.message}")
 
-            if userdata["message_registry"].all_responses_received():
-                self.completed_event.set()
+    def _handle_generic_message(self, message: Any) -> None:
+        """Handle generic response messages"""
+        logger.debug(f"Received message: {message}")
