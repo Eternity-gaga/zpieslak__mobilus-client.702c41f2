@@ -54,7 +54,6 @@ class MqttClient(mqtt.Client):
 
     def on_connect(self, client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override] # noqa: ANN401
         client.subscribe([
-            (userdata["config"].client_id, 0),
             ("clients", 0),
         ])
 
