@@ -32,13 +32,18 @@ class MessageRegistry:
         self._responses.append(message_response)
 
     def get_requests(self) -> list[MessageRequest]:
-        return self._requests
+        return self._requests.copy()
 
     def get_responses(self) -> list[MessageResponse]:
         return self._responses
 
     def all_responses_received(self) -> bool:
-        expected_responses = Counter(self.MESSAGE_MAP[type(request)] for request in self.get_requests())
-        actual_responses = Counter(type(response) for response in self.get_responses())
-
-        return expected_responses == actual_responses
+        """Check if all registered requests have received their corresponding responses."""
+        request_counts = Counter(type(req) for req in self._requests)
+        response_counts = Counter(type(resp) for resp in self._responses)
+    
+        for req_type, req_count in request_counts.items():
+            resp_type = self.MESSAGE_MAP.get(req_type)
+            if resp_type is None or response_counts.get(resp_type, 0) < req_count:
+                return False
+        return True
