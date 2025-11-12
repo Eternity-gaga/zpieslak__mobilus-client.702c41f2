@@ -10,12 +10,24 @@ if TYPE_CHECKING:
 
 
 class MessageValidator:
+
     @staticmethod
-    def validate(message: MessageRequest | MessageResponse | None) -> MessageStatus:
+    def validate(message: (MessageRequest | MessageResponse | None)
+        ) ->MessageStatus:
+        """Validate a message and return its status.
+        
+        Args:
+            message: The message to validate, can be MessageRequest, 
+                    MessageResponse, or None
+            
+        Returns:
+            MessageStatus: VALID if message is valid, INVALID otherwise
+        """
         if message is None:
-            return MessageStatus.UNKNOWN_MESSAGE
-
-        if isinstance(message, LoginResponse) and message.login_status == 1:
-            return MessageStatus.AUTHENTICATION_ERROR
-
-        return MessageStatus.SUCCESS
+            return MessageStatus.INVALID
+        
+        # Check if it's either MessageRequest or MessageResponse
+        if isinstance(message, (MessageRequest, MessageResponse)):
+            return MessageStatus.VALID
+            
+        return MessageStatus.INVALID
