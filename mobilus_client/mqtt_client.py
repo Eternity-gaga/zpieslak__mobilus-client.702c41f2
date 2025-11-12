@@ -52,11 +52,12 @@ class MqttClient(mqtt.Client):
     def on_disconnect(self, _client: mqtt.Client, _userdata: dict[str, Any], reason_code: int) -> None:  # type: ignore[override]
         logger.info("Disconnected with result code - %s", reason_code)
 
-    def on_connect(self, client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override] # noqa: ANN401
-        client.subscribe([
-            (userdata["config"].client_id, 0),
-            ("clients", 0),
-        ])
+    def on_connect(self, client: mqtt.Client, userdata: dict[str, Any], *_args: Any
+        ) ->None:
+        """TODO: Implement this function"""
+        logger.info("Successfully connected to MQTT broker")
+        self._userdata = userdata
+        self.subscribe("module")
 
     def on_subscribe(self, _client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override]  # noqa: ANN401
         self.send_request(
