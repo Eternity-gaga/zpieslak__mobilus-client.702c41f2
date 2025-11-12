@@ -52,14 +52,26 @@ def main() -> None:
     sys.stdout.write(responses)
 
 
-def _parse_command(command_str: str) -> tuple[str, dict[str, str]]:
+def _parse_command(command_str: str) ->tuple[str, dict[str, str]]:
     """" Parse a command string into a command and a dictionary of parameters. "
     " Example: 'command:param1=value1,param2=value2' "
     " Returns: ('command', {'param1': 'value1', 'param2': 'value2'}) "
     """
-    command, *params = command_str.split(":", 1)
-    params_dict = dict(param.split("=") for param in params[0].split(",")) if params else {}
-    return command, params_dict
+    # Split command and parameters
+    parts = command_str.split(':', 1)
+    command = parts[0]
+    params = {}
+    
+    if len(parts) > 1:
+        # Split parameters into key-value pairs
+        param_pairs = parts[1].split(',')
+        for pair in param_pairs:
+            # Split each pair into key and value
+            kv = pair.split('=', 1)
+            if len(kv) == 2:
+                params[kv[0]] = kv[1]
+    
+    return (command, params)
 
 
 if __name__ == "__main__":
