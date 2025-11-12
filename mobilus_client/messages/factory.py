@@ -35,7 +35,9 @@ class CurrentStateMessageBuilder:
 
 
 class DevicesListMessageBuilder:
-    def build(self) -> DevicesListRequest:
+
+    def build(self) ->DevicesListRequest:
+        """TODO: Implement this function"""
         return DevicesListRequest()
 
 
@@ -46,7 +48,7 @@ class LoginMessageBuilder:
 
         request = LoginRequest()
         request.login = login
-        request.password = password
+        request.password = password.decode('utf-8')
         return request
 
 
