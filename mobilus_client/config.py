@@ -17,5 +17,22 @@ class Config:
     timeout_period: float = 30
     user_key: bytes = b""
 
-    def __post_init__(self) -> None:
-        self.user_key = create_key(self.user_password)
+    def __post_init__(self) ->None:
+        """TODO: Implement this function"""
+        if not self.user_key:
+            self.user_key = create_key(self.user_password.encode())
+    
+        if not self.gateway_host:
+            raise ValueError("gateway_host cannot be empty")
+    
+        if not self.user_login:
+            raise ValueError("user_login cannot be empty")
+    
+        if not self.user_password:
+            raise ValueError("user_password cannot be empty")
+    
+        if self.auth_timeout_period <= 0:
+            raise ValueError("auth_timeout_period must be positive")
+    
+        if self.timeout_period <= 0:
+            raise ValueError("timeout_period must be positive")
