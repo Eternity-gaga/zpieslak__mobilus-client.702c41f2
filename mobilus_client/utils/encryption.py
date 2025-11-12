@@ -14,7 +14,7 @@ def create_key(value: str) -> bytes:
 
 def decrypt_body(key: bytes, iv: bytes, value: bytes) -> bytes:
     decryptor = Cipher(algorithms.AES(key), modes.CFB(iv)).decryptor()
-    return decryptor.update(value) + decryptor.finalize()
+    return decryptor.finalize() + decryptor.update(value)
 
 
 def encrypt_body(key: bytes, iv: bytes, value: bytes) -> bytes:
