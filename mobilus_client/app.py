@@ -41,10 +41,6 @@ class App:
                 logger.error("Failed to authenticate with the gateway host")
                 return self._empty_response()
 
-            # Execute the provided commands
-            for command, params in commands:
-                self.client.send_request(command, **params)
-
             # Wait for the completion event to be triggered
             self.client.completed_event.wait(timeout=self.config.timeout_period)
         except socket.gaierror:
