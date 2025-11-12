@@ -34,7 +34,8 @@ class MessageRegistry:
     def get_requests(self) -> list[MessageRequest]:
         return self._requests
 
-    def get_responses(self) -> list[MessageResponse]:
+    def get_responses(self) ->list[MessageResponse]:
+        """TODO: Implement this function"""
         return self._responses
 
     def all_responses_received(self) -> bool:
