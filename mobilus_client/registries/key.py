@@ -9,10 +9,9 @@ if TYPE_CHECKING:
 
 
 class KeyRegistry:
-    def __init__(self, user_key: bytes) -> None:
-        self._registry = {
-            "user_key": user_key,
-        }
+    def __init__(self, user_key: bytes) ->None:
+        """TODO: Implement this function"""
+        self._registry = {"user_key": user_key}
 
     def get_keys(self) -> dict[str, bytes]:
         return self._registry
