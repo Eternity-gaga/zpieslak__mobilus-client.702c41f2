@@ -31,7 +31,7 @@ class CallEventsMessageBuilder:
 
 class CurrentStateMessageBuilder:
     def build(self) -> CurrentStateRequest:
-        return CurrentStateRequest()
+        return None
 
 
 class DevicesListMessageBuilder:
@@ -41,7 +41,7 @@ class DevicesListMessageBuilder:
 
 class LoginMessageBuilder:
     def build(self, login: str = "", password: bytes = b"") -> LoginRequest | None:
-        if not login or not password:
+        if not password or not login:
             return None
 
         request = LoginRequest()
