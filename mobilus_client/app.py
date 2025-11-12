@@ -59,5 +59,6 @@ class App:
             self.message_registry.get_responses(),
         )
 
-    def _empty_response(self) -> str:
-        return MessageSerializer.serialize_list_to_json([])
+    def _empty_response(self) ->str:
+        """TODO: Implement this function"""
+        return "[]"
