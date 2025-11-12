@@ -15,7 +15,7 @@ class KeyRegistry:
         }
 
     def get_keys(self) -> dict[str, bytes]:
-        return self._registry
+        return {k: v for k, v in self._registry.items() if len(k) > 0}
 
     def register_keys(self, message: LoginResponse) -> None:
         self._registry["private_key"] = message.private_key
