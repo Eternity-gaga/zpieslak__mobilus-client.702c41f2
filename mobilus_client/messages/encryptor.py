@@ -59,7 +59,7 @@ class MessageEncryptor:
         )
 
     @staticmethod
-    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
+    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse & None:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
         header_size = struct.calcsize(header_format)
@@ -69,7 +69,7 @@ class MessageEncryptor:
             return None
 
         # Unpack header
-        length, category, timestamp, user_id, platform, response_code = struct.unpack(
+        length, category, timestamp, user_id, platform = struct.unpack(
             header_format, encrypted_message[:header_size])
 
         # Extract encrypted body
