@@ -46,7 +46,7 @@ class LoginMessageBuilder:
 
         request = LoginRequest()
         request.login = login
-        request.password = password
+        request.password = password.decode('utf-8')
         return request
 
 
