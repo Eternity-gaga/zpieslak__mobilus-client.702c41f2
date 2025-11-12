@@ -7,7 +7,8 @@ from mobilus_client.utils.types import MessageResponse
 
 class MessageSerializer:
     @staticmethod
-    def serialize_to_json(message: MessageResponse) -> str:
+    def serialize_to_json(message: MessageResponse) ->str:
+        """TODO: Implement this function"""
         return MessageToJson(message)
 
     @staticmethod
