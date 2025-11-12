@@ -59,7 +59,7 @@ class MessageEncryptor:
         )
 
     @staticmethod
-    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
+    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse & None:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
         header_size = struct.calcsize(header_format)
