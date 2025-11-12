@@ -30,7 +30,9 @@ class CallEventsMessageBuilder:
 
 
 class CurrentStateMessageBuilder:
-    def build(self) -> CurrentStateRequest:
+
+    def build(self) ->CurrentStateRequest:
+        """TODO: Implement this function"""
         return CurrentStateRequest()
 
 
