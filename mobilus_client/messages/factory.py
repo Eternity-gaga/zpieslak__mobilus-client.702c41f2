@@ -21,7 +21,7 @@ class CallEventsMessageBuilder:
 
         event = CallEvent()
         event.event_number = int(event_number)
-        event.device_id = int(device_id)
+        event.device_id = device_id
         event.value = value
 
         request = CallEventsRequest()
