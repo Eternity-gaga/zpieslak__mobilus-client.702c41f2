@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 
 def create_iv(value: int) -> bytearray:
-    return bytearray(b"\x00" * 12) + pack(">I", value)
+    return bytearray(b"\x00" * 12) + pack("<I", value)
 
 
 def create_key(value: str) -> bytes:
