@@ -65,26 +65,30 @@ class MqttClient(mqtt.Client):
             password=userdata["config"].user_key,
         )
 
-    def on_message(self, _client: mqtt.Client, userdata: dict[str, Any], mqtt_message: mqtt.MQTTMessage) -> None:  # type: ignore[override]
-        logger.info("Received message on topic - %s", mqtt_message.topic)
-
-        message = MessageEncryptor.decrypt(mqtt_message.payload, userdata["key_registry"])
-        logger.info("Decrypted message - %s", type(message).__name__)
-
-        status = MessageValidator.validate(message)
-
-        if status != MessageStatus.SUCCESS:
-            logger.error("Message - %s returned an error - %s", type(message).__name__, status.name)
+    def on_message(self, _client: mqtt.Client, userdata: dict[str, Any],
+        mqtt_message: mqtt.MQTTMessage) ->None:
+        """Handle incoming MQTT messages"""
+        try:
+            decrypted_message = MessageEncryptor.decrypt(
+                mqtt_message.payload,
+                userdata["config"].client_id,
+                userdata["key_registry"]
+            )
+        
+            status = MessageValidator.validate(decrypted_message)
+            if status != MessageStatus.SUCCESS:
+                logger.error("Received invalid message: %s", status.name)
+                return
+            
+            if isinstance(decrypted_message, LoginResponse):
+                if decrypted_message.success:
+                    self.authenticated_event.set()
+                else:
+                    logger.error("Login failed: %s", decrypted_message.error)
+                    self.disconnect()
+            else:
+                userdata["message_registry"].register_response(decrypted_message)
+            
+        except Exception as e:
+            logger.error("Error processing message: %s", str(e))
             self.disconnect()
-            return
-
-        logger.info("Message - %s validated successfully", type(message).__name__)
-
-        if isinstance(message, LoginResponse):
-            userdata["key_registry"].register_keys(message)
-            self.authenticated_event.set()
-        else:
-            userdata["message_registry"].register_response(message)
-
-            if userdata["message_registry"].all_responses_received():
-                self.completed_event.set()
