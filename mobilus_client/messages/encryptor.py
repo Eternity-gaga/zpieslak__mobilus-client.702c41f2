@@ -52,8 +52,8 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
             bytes.fromhex(client_id) +
+            struct.pack(">IBI", length, category, timestamp) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
         )
@@ -69,7 +69,7 @@ class MessageEncryptor:
             return None
 
         # Unpack header
-        length, category, timestamp, user_id, platform, response_code = struct.unpack(
+        length, category, timestamp, user_id, platform = struct.unpack(
             header_format, encrypted_message[:header_size])
 
         # Extract encrypted body
