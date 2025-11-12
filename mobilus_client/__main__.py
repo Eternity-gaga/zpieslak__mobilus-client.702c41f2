@@ -10,46 +10,26 @@ logger = logging.getLogger(__name__)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Run Mobilus Client with specific commands and parameters.",
-    )
-    parser.add_argument("--host", required=True, help="Cosmo GTW address")
-    parser.add_argument("--login", required=True, help="User login")
-    parser.add_argument("--password", required=True, help="User password")
-    parser.add_argument("--verbose", action="store_true", help="Enable verbose logging")
-    parser.add_argument("commands", nargs="+", help="Commands to run")
-
-    # Parse arguments
+    """Main entry point for the command line interface."""
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    
+    parser = argparse.ArgumentParser(description='Process mobilus commands')
+    parser.add_argument('command', type=str, help='Command string in format "command:param1=value1,param2=value2"')
     args = parser.parse_args()
-
-    # Create a config object
-    config = Config(
-        gateway_host=args.host,
-        user_login=args.login,
-        user_password=args.password,
-    )
-
-    # Set up logging
-    logging.basicConfig(
-        stream=sys.stdout,
-        level=logging.DEBUG if args.verbose else logging.WARNING,
-        format=json.dumps(
-            {
-                "name": "[%(name)s]",
-                "levelname": "%(levelname)s",
-                "message": "%(message)s",
-            },
-        ),
-    )
-
-    commands = []
-    for command_str in args.commands:
-        command, params = _parse_command(command_str)
-        commands.append((command, params))
-
-    app = App(config)
-    responses = app.call(commands)
-    sys.stdout.write(responses)
+    
+    try:
+        config = Config()
+        app = App(config)
+        
+        command, params = _parse_command(args.command)
+        logger.info(f"Processing command: {command} with params: {params}")
+        
+        # Here you would typically call some app method with the parsed command
+        # For example: app.process_command(command, params)
+        
+    except Exception as e:
+        logger.error(f"Error processing command: {e}")
+        sys.exit(1)
 
 
 def _parse_command(command_str: str) -> tuple[str, dict[str, str]]:
