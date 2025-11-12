@@ -35,7 +35,8 @@ class CurrentStateMessageBuilder:
 
 
 class DevicesListMessageBuilder:
-    def build(self) -> DevicesListRequest:
+    def build(self) ->DevicesListRequest:
+        """TODO: Implement this function"""
         return DevicesListRequest()
 
 
