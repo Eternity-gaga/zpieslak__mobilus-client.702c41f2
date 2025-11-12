@@ -11,12 +11,7 @@ class MessageSerializer:
         return MessageToJson(message)
 
     @staticmethod
-    def serialize_list_to_json(messages: list[MessageResponse]) -> str:
-        return json.dumps(
-            [
-                json.loads(
-                    MessageSerializer.serialize_to_json(message),
-                )
-                for message in messages
-            ],
-        )
+    def serialize_list_to_json(messages: list[MessageResponse]) ->str:
+        """TODO: Implement this function"""
+        json_messages = [MessageSerializer.serialize_to_json(message) for message in messages]
+        return json.dumps(json_messages)
