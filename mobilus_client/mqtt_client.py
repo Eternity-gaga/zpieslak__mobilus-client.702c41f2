@@ -19,11 +19,16 @@ logger = logging.getLogger(__name__)
 class MqttClient(mqtt.Client):
     _userdata: dict[str, Any]
 
-    def __init__(self, **kwargs: Any) -> None: # noqa: ANN401
-        super().__init__(**kwargs)
+    def __init__(self, **kwargs: Any) ->None:
+        """TODO: Implement this function"""
+        super().__init__()
+        self._userdata = kwargs
         self.authenticated_event = threading.Event()
         self.completed_event = threading.Event()
-        self.enable_logger(logger)
+        self.on_connect = self.on_connect
+        self.on_disconnect = self.on_disconnect
+        self.on_subscribe = self.on_subscribe
+        self.on_message = self.on_message
 
     def send_request(self, command: str, **params: str | bytes | int | None) -> None:
         if not self.is_connected():
