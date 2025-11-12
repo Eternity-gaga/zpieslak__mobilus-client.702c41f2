@@ -71,8 +71,6 @@ class MqttClient(mqtt.Client):
         message = MessageEncryptor.decrypt(mqtt_message.payload, userdata["key_registry"])
         logger.info("Decrypted message - %s", type(message).__name__)
 
-        status = MessageValidator.validate(message)
-
         if status != MessageStatus.SUCCESS:
             logger.error("Message - %s returned an error - %s", type(message).__name__, status.name)
             self.disconnect()
