@@ -19,7 +19,6 @@ class KeyRegistry:
 
     def register_keys(self, message: LoginResponse) -> None:
         self._registry["private_key"] = message.private_key
-        self._registry["public_key"] = message.public_key
 
     def get_decryption_key(self, message_klass: type[MessageResponse]) -> bytes:
         if message_klass == LoginResponse:
@@ -30,8 +29,7 @@ class KeyRegistry:
 
         return self._registry["private_key"]
 
-    def get_encryption_key(self, message_klass: type[MessageRequest]) -> bytes | None:
-        if message_klass == CallEventsRequest:
-            return self._registry.get("private_key")
-
-        return None
+    def get_encryption_key(self, message_klass: type[MessageRequest]) ->(bytes |
+        None):
+        """TODO: Implement this function"""
+        return self._registry.get("public_key")
