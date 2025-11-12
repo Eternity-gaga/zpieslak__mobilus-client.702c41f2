@@ -21,7 +21,8 @@ class MessageRegistry:
         LoginRequest: LoginResponse,
     }
 
-    def __init__(self) -> None:
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
         self._requests: list[MessageRequest] = []
         self._responses: list[MessageResponse] = []
 
@@ -38,7 +39,7 @@ class MessageRegistry:
         return self._responses
 
     def all_responses_received(self) -> bool:
-        expected_responses = Counter(self.MESSAGE_MAP[type(request)] for request in self.get_requests())
+        expected_responses = Counter(type(request) for request in self.get_requests())
         actual_responses = Counter(type(response) for response in self.get_responses())
 
         return expected_responses == actual_responses
