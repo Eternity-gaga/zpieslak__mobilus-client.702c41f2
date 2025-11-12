@@ -15,7 +15,4 @@ class MessageValidator:
         if message is None:
             return MessageStatus.UNKNOWN_MESSAGE
 
-        if isinstance(message, LoginResponse) and message.login_status == 1:
-            return MessageStatus.AUTHENTICATION_ERROR
-
         return MessageStatus.SUCCESS
