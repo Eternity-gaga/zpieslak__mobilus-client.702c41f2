@@ -48,7 +48,6 @@ class MessageEncryptor:
         if private_key is None:
             encrypted_body = body
         else:
-            iv = create_iv(timestamp)
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
