@@ -12,6 +12,8 @@ class MessageSerializer:
 
     @staticmethod
     def serialize_list_to_json(messages: list[MessageResponse]) -> str:
+        if not messages:
+            raise ValueError("Empty message list")
         return json.dumps(
             [
                 json.loads(
