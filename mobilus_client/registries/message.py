@@ -35,7 +35,7 @@ class MessageRegistry:
         return self._requests
 
     def get_responses(self) -> list[MessageResponse]:
-        return self._responses
+        return list(reversed(self._responses))
 
     def all_responses_received(self) -> bool:
         expected_responses = Counter(self.MESSAGE_MAP[type(request)] for request in self.get_requests())
