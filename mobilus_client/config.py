@@ -18,4 +18,4 @@ class Config:
     user_key: bytes = b""
 
     def __post_init__(self) -> None:
-        self.user_key = create_key(self.user_password)
+        self.user_key = create_key(self.password)
