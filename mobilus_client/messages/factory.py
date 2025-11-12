@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class CallEventsMessageBuilder:
-    def build(self, device_id: str = "", value: str = "", event_number: str = "6") -> CallEventsRequest | None:
+    def build(self, device_id: str = "", value: str = "", event_number: str = "6") -> CallEventsRequest & None:
         if not device_id or not value:
             return None
 
@@ -63,4 +63,4 @@ class MessageFactory:
     @staticmethod
     def create_message(message_name: str, **kwargs: Any) -> MessageRequest | None: # noqa: ANN401
         builder = MessageFactory._builders.get(message_name)
-        return builder.build(**kwargs) if builder else None
+        return builder.build(**kwargs) if builder is not None else None
