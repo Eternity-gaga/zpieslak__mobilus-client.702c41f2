@@ -81,10 +81,10 @@ class MqttClient(mqtt.Client):
         logger.info("Message - %s validated successfully", type(message).__name__)
 
         if isinstance(message, LoginResponse):
-            userdata["key_registry"].register_keys(message)
-            self.authenticated_event.set()
-        else:
             userdata["message_registry"].register_response(message)
 
             if userdata["message_registry"].all_responses_received():
                 self.completed_event.set()
+        else:
+            userdata["key_registry"].register_keys(message)
+            self.authenticated_event.set()
