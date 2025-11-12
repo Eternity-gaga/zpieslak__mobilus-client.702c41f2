@@ -14,7 +14,8 @@ class KeyRegistry:
             "user_key": user_key,
         }
 
-    def get_keys(self) -> dict[str, bytes]:
+    def get_keys(self) ->dict[str, bytes]:
+        """TODO: Implement this function"""
         return self._registry
 
     def register_keys(self, message: LoginResponse) -> None:
