@@ -52,48 +52,48 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
             bytes.fromhex(client_id) +
+            struct.pack(">IBI", length, category, timestamp) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
         )
 
     @staticmethod
-    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
-        # Define header format and calculate size
-        header_format = ">IBI6sBB"
-        header_size = struct.calcsize(header_format)
-
-        # Do early return if message is too short
-        if len(encrypted_message) < header_size:
-            return None
-
-        # Unpack header
-        length, category, timestamp, user_id, platform, response_code = struct.unpack(
-            header_format, encrypted_message[:header_size])
-
-        # Extract encrypted body
-        encrypted_body = encrypted_message[header_size:]
-
-        # Choose proper klass
-        message_klass = MessageEncryptor.CATEGORY_MAP.get(category)
-
-        if message_klass is None:
-            return None
-
-        message_klass = cast(type[MessageResponse], message_klass)
-
-        # Choose proper decryption key
-        key = key_registry.get_decryption_key(message_klass)
-
-        # Decrypt body
-        iv = create_iv(timestamp)
-        body = decrypt_body(key, iv, encrypted_body)
-
+    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) ->(
+        MessageResponse | None):
+        """TODO: Implement this function"""
         try:
-            message = message_klass()
+            # Unpack header (length, category, timestamp)
+            header = encrypted_message[:9]
+            length, category, timestamp = struct.unpack(">IBI", header)
+        
+            # Extract client ID (16 bytes) and flags (2 bytes)
+            client_id = encrypted_message[9:25]
+            flags = encrypted_message[25:27]
+        
+            # Get the encrypted body
+            encrypted_body = encrypted_message[27:]
+        
+            # Get message class from category
+            message_class = MessageEncryptor.CATEGORY_MAP.get(category)
+            if message_class is None:
+                return None
+            
+            # Get decryption key
+            private_key = key_registry.get_encryption_key(message_class)
+        
+            if private_key is None:
+                # No encryption, parse directly
+                body = encrypted_body
+            else:
+                # Decrypt using timestamp as IV
+                iv = create_iv(timestamp)
+                body = decrypt_body(private_key, iv, encrypted_body)
+        
+            # Parse protobuf message
+            message = message_class()
             message.ParseFromString(body)
-        except DecodeError:
+            return message
+        
+        except (struct.error, DecodeError, ValueError):
             return None
-
-        return message
