@@ -37,39 +37,52 @@ class MessageEncryptor:
     }
 
     @staticmethod
-    def encrypt(message: MessageRequest, client_id: str, key_registry: KeyRegistry) -> bytes:
-        category = MessageEncryptor.CLASS_TO_CATEGORY_MAP.get(type(message))
-        body = message.SerializeToString()
+    def encrypt(message: MessageRequest, client_id: str, key_registry: KeyRegistry
+        ) ->bytes:
+        """TODO: Implement this function"""
+        # Get message category
+        category = MessageEncryptor.CLASS_TO_CATEGORY_MAP[message.__class__]
+    
+        # Get current timestamp
         timestamp = int(time.time())
-        length = 13
-
-        private_key = key_registry.get_encryption_key(type(message))
-
-        if private_key is None:
-            encrypted_body = body
-        else:
-            iv = create_iv(timestamp)
-            encrypted_body = encrypt_body(private_key, iv, body)
-
-        return (
-            struct.pack(">IBI", length, category, timestamp) +
-            bytes.fromhex(client_id) +
-            struct.pack(">2B", 4, 0) +
-            encrypted_body
+    
+        # Get encryption key
+        key = key_registry.get_encryption_key(message.__class__)
+    
+        # Create IV
+        iv = create_iv(timestamp)
+    
+        # Serialize message to bytes
+        body = message.SerializeToString()
+    
+        # Encrypt body
+        encrypted_body = encrypt_body(key, iv, body)
+    
+        # Pack header (platform and response code set to 0 for requests)
+        header = struct.pack(
+            ">IBI6sBB",
+            len(encrypted_body),  # length
+            category,             # category
+            timestamp,            # timestamp
+            client_id.encode(),   # user_id (6 bytes)
+            0,                    # platform
+            0                     # response code
         )
+    
+        # Combine header and encrypted body
+        return header + encrypted_body
 
     @staticmethod
     def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
-        header_size = struct.calcsize(header_format)
 
         # Do early return if message is too short
         if len(encrypted_message) < header_size:
             return None
 
         # Unpack header
-        length, category, timestamp, user_id, platform, response_code = struct.unpack(
+        length, category, timestamp, user_id, platform = struct.unpack(
             header_format, encrypted_message[:header_size])
 
         # Extract encrypted body
