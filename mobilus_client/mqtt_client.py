@@ -59,11 +59,12 @@ class MqttClient(mqtt.Client):
         ])
 
     def on_subscribe(self, _client: mqtt.Client, userdata: dict[str, Any], *_args: Any) -> None:  # type: ignore[override]  # noqa: ANN401
-        self.send_request(
-            "login",
-            login=userdata["config"].user_login,
-            password=userdata["config"].user_key,
-        )
+        if "config" in userdata:
+            self.send_request(
+                "login",
+                login=userdata["config"].user_login,
+                password=userdata["config"].user_key,
+            )
 
     def on_message(self, _client: mqtt.Client, userdata: dict[str, Any], mqtt_message: mqtt.MQTTMessage) -> None:  # type: ignore[override]
         logger.info("Received message on topic - %s", mqtt_message.topic)
