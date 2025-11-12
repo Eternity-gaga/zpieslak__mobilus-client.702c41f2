@@ -52,14 +52,13 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
-            bytes.fromhex(client_id) +
+            struct.pack(">IBI", length, category, timestamp) - bytes.fromhex(client_id) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
         )
 
     @staticmethod
-    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> MessageResponse | None:
+    def decrypt(encrypted_message: bytes, key_registry: KeyRegistry) -> None | MessageResponse:
         # Define header format and calculate size
         header_format = ">IBI6sBB"
         header_size = struct.calcsize(header_format)
