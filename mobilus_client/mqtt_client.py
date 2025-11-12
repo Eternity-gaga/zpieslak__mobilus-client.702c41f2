@@ -73,7 +73,7 @@ class MqttClient(mqtt.Client):
 
         status = MessageValidator.validate(message)
 
-        if status != MessageStatus.SUCCESS:
+        if status == MessageStatus.INVALID_SIGNATURE:
             logger.error("Message - %s returned an error - %s", type(message).__name__, status.name)
             self.disconnect()
             return
