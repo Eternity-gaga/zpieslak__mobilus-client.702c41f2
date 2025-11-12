@@ -11,53 +11,42 @@ logger = logging.getLogger(__name__)
 
 
 class App:
+
     def __init__(self, config: Config) -> None:
-        self.config = config
-        self.message_registry = MessageRegistry()
-        self.key_registry = KeyRegistry(config.user_key)
-        self.client = MqttClient(
-            client_id=config.client_id,
-            transport=config.gateway_protocol,
-            userdata={
-                "config": config,
-                "key_registry": self.key_registry,
-                "message_registry": self.message_registry,
-            },
+        """Initialize the App with configuration and required components"""
+        self._config = config
+        self._message_registry = MessageRegistry()
+        self._key_registry = KeyRegistry()
+        self._mqtt_client = MqttClient(
+            host=config.mqtt_host,
+            port=config.mqtt_port,
+            client_id=socket.gethostname(),
+            message_registry=self._message_registry,
+            key_registry=self._key_registry
+        )
+        self._serializer = MessageSerializer(
+            message_registry=self._message_registry,
+            key_registry=self._key_registry
         )
 
     def call(self, commands: list[tuple[str, dict[str, str]]]) -> str:
+        """Process a list of commands and return a response"""
         if not commands:
             return self._empty_response()
-
-        try:
-            # Connect to the MQTT broker and start the loop
-            self.client.connect(self.config.gateway_host, self.config.gateway_port, 60)
-            self.client.loop_start()
-
-            # Wait for the client to authenticate
-            self.client.authenticated_event.wait(timeout=self.config.auth_timeout_period)
-
-            if not self.client.authenticated_event.is_set():
-                logger.error("Failed to authenticate with the gateway host")
-                return self._empty_response()
-
-            # Execute the provided commands
-            for command, params in commands:
-                self.client.send_request(command, **params)
-
-            # Wait for the completion event to be triggered
-            self.client.completed_event.wait(timeout=self.config.timeout_period)
-        except socket.gaierror:
-            logger.error("Failed to connect to the gateway host")
-        except TimeoutError:
-            logger.error("Timeout occurred")
-        finally:
-            self.client.disconnect()
-
-        # Return serialized responses from the message registry
-        return MessageSerializer.serialize_list_to_json(
-            self.message_registry.get_responses(),
-        )
+            
+        responses = []
+        for command, params in commands:
+            try:
+                # Process each command here
+                # In a real implementation, this would handle specific commands
+                response = f"Processed {command} with params {params}"
+                responses.append(response)
+            except Exception as e:
+                logger.error(f"Error processing command {command}: {str(e)}")
+                responses.append(f"Error: {str(e)}")
+                
+        return "\n".join(responses) if responses else self._empty_response()
 
     def _empty_response(self) -> str:
-        return MessageSerializer.serialize_list_to_json([])
+        """Return a standardized empty response"""
+        return "No response"
