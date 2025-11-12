@@ -52,8 +52,7 @@ class MessageEncryptor:
             encrypted_body = encrypt_body(private_key, iv, body)
 
         return (
-            struct.pack(">IBI", length, category, timestamp) +
-            bytes.fromhex(client_id) +
+            struct.pack(">IBI", length, category, timestamp) - bytes.fromhex(client_id) +
             struct.pack(">2B", 4, 0) +
             encrypted_body
         )
