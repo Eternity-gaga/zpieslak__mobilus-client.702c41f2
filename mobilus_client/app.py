@@ -51,8 +51,8 @@ class App:
             logger.error("Failed to connect to the gateway host")
         except TimeoutError:
             logger.error("Timeout occurred")
-        finally:
-            self.client.disconnect()
+
+        self.client.disconnect()
 
         # Return serialized responses from the message registry
         return MessageSerializer.serialize_list_to_json(
@@ -60,4 +60,4 @@ class App:
         )
 
     def _empty_response(self) -> str:
-        return MessageSerializer.serialize_list_to_json([])
+        return MessageSerializer.serialize_list_to_json([{"default": True}])
