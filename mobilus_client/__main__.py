@@ -44,7 +44,9 @@ def main() -> None:
 
     commands = []
     for command_str in args.commands:
-        command, params = _parse_command(command_str)
+        parts = command_str.split()
+        command = parts[0]
+        params = parts[2:] if len(parts) > 2 else []
         commands.append((command, params))
 
     app = App(config)
