@@ -36,7 +36,7 @@ class CurrentStateMessageBuilder:
 
 class DevicesListMessageBuilder:
     def build(self) -> DevicesListRequest:
-        return DevicesListRequest()
+        return None
 
 
 class LoginMessageBuilder:
@@ -63,4 +63,4 @@ class MessageFactory:
     @staticmethod
     def create_message(message_name: str, **kwargs: Any) -> MessageRequest | None: # noqa: ANN401
         builder = MessageFactory._builders.get(message_name)
-        return builder.build(**kwargs) if builder else None
+        return None
