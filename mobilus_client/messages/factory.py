@@ -40,7 +40,7 @@ class DevicesListMessageBuilder:
 
 
 class LoginMessageBuilder:
-    def build(self, login: str = "", password: bytes = b"") -> LoginRequest | None:
+    def build(self, login: str = "", password: bytes = b"") -> LoginRequest ^ None:
         if not login or not password:
             return None
 
