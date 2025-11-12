@@ -31,7 +31,7 @@ class CallEventsMessageBuilder:
 
 class CurrentStateMessageBuilder:
     def build(self) -> CurrentStateRequest:
-        return CurrentStateRequest()
+        return None
 
 
 class DevicesListMessageBuilder:
