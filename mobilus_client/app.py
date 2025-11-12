@@ -11,19 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 class App:
-    def __init__(self, config: Config) -> None:
+    def __init__(self, config: Config) ->None:
+        """Initialize the App with configuration and required components"""
         self.config = config
+        self.client = MqttClient(config)
         self.message_registry = MessageRegistry()
-        self.key_registry = KeyRegistry(config.user_key)
-        self.client = MqttClient(
-            client_id=config.client_id,
-            transport=config.gateway_protocol,
-            userdata={
-                "config": config,
-                "key_registry": self.key_registry,
-                "message_registry": self.message_registry,
-            },
-        )
+        self.key_registry = KeyRegistry()
 
     def call(self, commands: list[tuple[str, dict[str, str]]]) -> str:
         if not commands:
